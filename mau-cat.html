@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu cắt A4 — Phong bì thác ảnh (in 100%)</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #888; font-family: system-ui, sans-serif; }
+  .page { width: 210mm; height: 296.8mm; background: #fff; position: relative; overflow: hidden; margin: 8px auto; break-after: page; }
+  .page svg { position: absolute; left: 0; top: 0; display: block; }
+  .note { position: absolute; font-size: 8pt; line-height: 1.35; color: #222; }
+  .bar { position: absolute; height: 3mm; width: 50mm; border: .3mm solid #000; border-top: 0; font-size: 7pt; text-align: center; padding-top: 3.5mm; }
+  @media print { html, body { background: #fff; } .page { margin: 0; } }
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<script src="pieces.js"></script>
+<script>
+// Trang ngang được xoay 90° để máy in nào cũng in được cùng một khổ dọc.
+// Vị trí ô ghi chú + thước kiểm tra, nằm trong vùng giấy thừa của từng tờ (mm, theo trang dọc).
+const SPOT = { X1: null, X2: null, X3: [75, 190, 120], K1: null, K2: [75, 190, 120] };
+document.getElementById('pages').innerHTML = SHEETS.map((s, i) => {
+  const land = s.w > s.h;
+  const style = land
+    ? `width:${s.w}mm;height:${s.h}mm;transform-origin:0 0;transform:translateX(210mm) rotate(90deg)`
+    : `width:${s.w}mm;height:${s.h}mm`;
+  const svg = sheetSVG(s, true).replace('<svg ', `<svg style="${style}" `);
+  const spot = SPOT[s.id];
+  const extra = spot ? `
+    <div class="note" style="left:${spot[0]}mm;top:${spot[1]}mm;width:${spot[2]}mm">
+      <b>Tờ ${i + 1}/5 · ${s.title}</b><br>In khổ A4, tỉ lệ <b>100% / Actual size</b> (tắt "Fit to page").<br>
+      Đo thước dưới đây: phải đúng 5 cm. Nét liền = cắt · nét đứt = gấp.</div>
+    <div class="bar" style="left:${spot[0]}mm;top:${spot[1] + 22}mm">5 cm</div>` : '';
+  return `<div class="page">${svg}${extra}</div>`;
+}).join('');
+</script>
+</body>
+</html>

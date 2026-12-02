@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phong bì thác ảnh — hướng dẫn làm từ giấy A4</title>
+<style>
+:root { --bg:#f6f2e9; --card:#fffdf8; --ink:#27291f; --mute:#6d6f60; --line:#e2dac6; --g:#bccb93; --gd:#8fa263; --c:#ecd6a6; --cd:#d3b777; --acc:#4f6b2f; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+nav { position:sticky; top:0; z-index:20; background:rgba(246,242,233,.95); border-bottom:1px solid var(--line); display:flex; gap:4px; overflow-x:auto; padding:8px 12px; justify-content:safe center; }
+nav a { color:var(--ink); text-decoration:none; padding:5px 12px; border-radius:99px; white-space:nowrap; font-size:14px; }
+nav a:hover { background:var(--g); }
+main { max-width:1080px; margin:0 auto; padding:0 16px 80px; }
+h1 { font:600 clamp(28px,5vw,46px)/1.15 Georgia,serif; margin:34px 0 6px; text-align:center; }
+h2 { font:600 28px/1.25 Georgia,serif; margin:60px 0 14px; }
+h3 { margin:0 0 6px; font-size:18px; }
+.sub { text-align:center; color:var(--mute); margin:0 auto 18px; max-width:640px; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+button, .btn { font:inherit; font-size:14px; border:1px solid var(--gd); background:var(--card); color:var(--ink); border-radius:99px; padding:7px 15px; cursor:pointer; text-decoration:none; display:inline-block; }
+button:hover, .btn:hover { background:var(--g); }
+button.on, .btn.main { background:var(--acc); border-color:var(--acc); color:#fff; }
+button:focus-visible, .btn:focus-visible, input:focus-visible { outline:3px solid #c9771e; outline-offset:2px; }
+
+/* ===== mô phỏng 3D ===== */
+#stage { height:min(70vh,560px); min-height:360px; background:radial-gradient(circle at 50% 30%,#4a4b50,#1b1c20 75%); border-radius:18px; overflow:hidden; position:relative; perspective:2400px; touch-action:pan-y; }
+#cam { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; transition:transform .9s ease; }
+.p { position:absolute; transform-style:preserve-3d; transition:transform .9s ease; }
+.f { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.green { background:linear-gradient(135deg,#c6d59d,#adbd83); }
+.cream { background:linear-gradient(135deg,#f3dfb1,#e2c88f); }
+.flat { position:absolute; box-shadow:0 0 0 .5px rgba(0,0,0,.12); }
+.lin { position:absolute; }
+.cardface { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:0 10px 10px 0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.13), 2px 1px 3px rgba(0,0,0,.18); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font:600 22px Georgia,serif; color:rgba(40,45,25,.5); }
+.cardface.bk { transform:rotateY(180deg); border-radius:10px 0 0 10px; }
+.cardface.photo { color:transparent; border:4px solid #fffaf0; }
+#tab { cursor:ew-resize; touch-action:none; }
+#hint { position:absolute; left:0; right:0; bottom:10px; text-align:center; color:#fff; font:16px Georgia,serif; text-shadow:0 1px 3px #000; pointer-events:none; padding:0 12px; }
+.ctrl { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; align-items:center; }
+.range { display:flex; gap:10px; align-items:center; width:100%; justify-content:center; font-size:14px; }
+input[type=range] { width:min(420px,60vw); accent-color:var(--acc); }
+
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+table { border-collapse:collapse; width:100%; font-size:15px; }
+th,td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); }
+.scroll { overflow-x:auto; }
+.sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; border:1px solid rgba(0,0,0,.2); }
+.tag { display:inline-block; font-size:11px; border-radius:99px; padding:1px 8px; white-space:nowrap; }
+.t1 { background:#dbe8c4; } .t2 { background:#d9e4f2; } .t3 { background:#f6ddc2; }
+.sheet svg { width:100%; height:auto; max-height:460px; display:block; margin:8px 0; filter:drop-shadow(0 2px 6px rgba(0,0,0,.12)); }
+.sheet ol { padding-left:20px; margin:8px 0 0; font-size:14.5px; }
+.dia svg { width:100%; height:auto; display:block; }
+
+.step { display:grid; grid-template-columns:230px 1fr; gap:20px; margin-bottom:16px; }
+.step figure { margin:0; }
+.khong-video .step { grid-template-columns:1fr; }
+.step img { width:100%; border-radius:12px; display:block; }
+.step .imgs2 { display:grid; gap:8px; }
+.num { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--acc); color:#fff; align-items:center; justify-content:center; font-size:14px; margin-right:8px; }
+.step ul { padding-left:20px; margin:8px 0; }
+.tip { background:#fbefd6; border-left:4px solid #d59b3c; padding:8px 12px; border-radius:6px; font-size:14.5px; margin:10px 0; }
+.done { opacity:.55; }
+.row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+label.chk { font-size:14px; cursor:pointer; }
+video { width:100%; max-height:70vh; border-radius:14px; background:#000; }
+.cutter { margin-bottom:22px; }
+.cut-tabs, .cut-ctrl { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0; align-items:center; }
+.cut-title { text-align:center; margin:4px 0; }
+.cut-stage { height:min(68vh,580px); min-height:320px; border-radius:14px; background:#3b3c41 radial-gradient(circle at 50% 35%,#5a5b61,#2b2c30 80%); }
+.cut-stage svg { width:100%; height:100%; display:block; }
+.cut-cap { min-height:3.4em; margin:10px 0 0; font-size:18px; text-align:center; }
+.cut-bar { height:10px; background:var(--line); border-radius:9px; cursor:pointer; overflow:hidden; }
+.cut-bar i { display:block; height:100%; background:var(--acc); }
+.cut-list { list-style:decimal; padding-left:28px; margin:8px 0 0; columns:2 320px; }
+.cut-list button { border:0; border-radius:6px; padding:3px 6px; text-align:left; background:transparent; font-size:13.5px; }
+.cut-list button.on { background:var(--g); color:var(--ink); }
+@media (max-width:640px) { .step { grid-template-columns:1fr; } .cut-stage { height:auto; aspect-ratio:1; min-height:0; } .step figure { max-width:260px; margin:0 auto; } }
+@media (prefers-reduced-motion:reduce) { .p, #cam { transition:none; } html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="#thanh-qua">Thành quả</a><a href="#chuan-bi">Chuẩn bị</a><a href="#kich-thuoc">Kích thước</a>
+  <a href="#cat-a4">Cắt A4</a><a href="#cac-buoc">Các bước</a><a href="#co-che">Cơ chế</a><a href="#loi">Lỗi thường gặp</a><a href="#video">Video gốc</a><a href="in-anh.html">🖨 In ảnh</a>
+</nav>
+<main>
+
+<h1>Phong bì thác ảnh</h1>
+<p class="sub">Đóng lại là một phong bì 18 × 11,5 cm. Mở ra có hai cánh, kéo đuôi giấy là 8 thẻ ảnh lật nối nhau.<br>Cần <b>3 tờ A4 xanh + 2 tờ A4 kem</b>. Mẫu theo video của @gk_arts_n_craft.</p>
+
+<section id="thanh-qua">
+  <div id="stage" aria-label="Mô phỏng phong bì thác ảnh"><div id="cam"></div><div id="hint"></div></div>
+  <div class="ctrl">
+    <button class="main btn" id="play">▶ Diễn như video</button>
+    <button data-st="0">Đóng</button><button data-st="1">Mở nắp</button><button data-st="2">Mở đáy</button>
+    <button data-st="3">Mở cánh phải</button><button data-st="4">Mở cánh trái</button>
+    <div class="range"><label for="pull">Kéo đuôi ảnh</label><input type="range" id="pull" min="0" max="16" step="0.05" value="0"><span id="pullv">0 cm</span></div>
+    <label class="btn" tabindex="0">🖼 Thử ảnh của bạn<input id="files" type="file" accept="image/*" multiple hidden></label>
+    <button id="clear">Bỏ ảnh</button>
+  </div>
+  <p class="sub" style="font-size:13px;margin-top:8px">Ảnh bạn chọn chỉ hiển thị trong trình duyệt này, không tải đi đâu. Thứ tự ảnh: 8 mặt trước (từ thẻ trên cùng) rồi 8 mặt sau, giống trang in ảnh.</p>
+</section>
+
+<section id="chuan-bi">
+  <h2>1. Chuẩn bị</h2>
+  <div class="grid">
+    <div class="box"><h3>Giấy</h3><ul>
+      <li><span class="sw" style="background:var(--g)"></span><b>3 tờ A4 màu xanh</b> (hoặc màu chính bạn thích)</li>
+      <li><span class="sw" style="background:var(--c)"></span><b>2 tờ A4 màu kem</b> (màu phụ)</li>
+      <li>Nên mua dư 1 tờ mỗi màu để làm lại</li>
+      <li>Gợi ý định lượng: xanh <b>180–220 gsm</b>, kem <b>160–180 gsm</b> cho ruột đỡ dày. Giấy photo 70–80 gsm quá mềm, kéo sẽ nhăn.</li>
+    </ul></div>
+    <div class="box"><h3>Dụng cụ</h3><ul>
+      <li>Thước kẻ 30 cm, bút chì, tẩy</li>
+      <li>Kéo, hoặc dao rọc giấy + tấm lót</li>
+      <li>Keo khô (video dùng loại này) hoặc băng keo 2 mặt mỏng</li>
+      <li>Bút bi hết mực để kẻ chìm vạch gấp</li>
+      <li>Kéo bo góc 5 mm (không có thì cắt tay)</li>
+    </ul></div>
+    <div class="box"><h3>Ảnh và thời gian</h3><ul>
+      <li>8 ảnh mặt trước: in <b>5,6 × 8,8 cm</b> (dọc)</li>
+      <li>8 ảnh mặt sau (nếu muốn): <b>4,6 × 8,8 cm</b>, chừa 1 cm phía bản lề</li>
+      <li>Ảnh/thư lớn dán lót đáy: tối đa 16,6 × 9,6 cm</li>
+      <li>Thời gian ước chừng: 60–90 phút cho lần đầu</li>
+    </ul></div>
+  </div>
+  <h3 id="co-anh" style="margin-top:24px">Cỡ ảnh cần in (rộng × cao)</h3>
+  <div class="box dia" id="d-photo"></div>
+  <div class="box scroll" style="margin-top:16px"><table>
+    <thead><tr><th>Chỗ dán</th><th>Số ảnh</th><th>Cỡ in (cm)</th><th>Điểm ảnh ở 300 dpi</th></tr></thead>
+    <tbody>
+      <tr><td><b>Mặt trước thẻ</b></td><td>8</td><td><b>5,6 × 8,8</b> (dọc)</td><td>661 × 1039</td></tr>
+      <tr><td><b>Mặt sau thẻ</b> (tuỳ chọn)</td><td>8</td><td><b>4,6 × 8,8</b> (dọc)</td><td>543 × 1039</td></tr>
+      <tr><td>Lót đáy (tuỳ chọn)</td><td>1</td><td>tối đa 16,6 × 9,6 (ngang)</td><td>1961 × 1134</td></tr>
+      <tr><td>Mặt trong cánh trái (tuỳ chọn)</td><td>1</td><td>tối đa 14 × 10 (ngang)</td><td>1654 × 1181</td></tr>
+      <tr><td>Mặt trong cánh phải (tuỳ chọn)</td><td>1</td><td>tối đa 16,5 × 10 (ngang)</td><td>1949 × 1181</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip">In giấy ảnh <b>mỏng</b> hoặc giấy thường dày vừa: ảnh dán hai mặt giấy dày dễ làm thẻ kẹt ở đai. Cắt xong bo nhẹ 2 góc phía ngoài cho khớp thẻ. Ảnh để mặt người cách mép ít nhất 4 mm.</div>
+  <p><a class="btn main" href="in-anh.html">🖨 Tự cắt và xếp ảnh của bạn lên A4 để in</a></p>
+</section>
+
+<section id="kich-thuoc">
+  <h2>2. Tất cả mảnh và kích thước</h2>
+  <p><span class="tag t1">video ghi</span> số hiện trên màn hình video · <span class="tag t2">tính ra</span> suy từ số của video · <span class="tag t3">ước lượng</span> đo trên hình, nên ướm thử.</p>
+  <div class="box scroll"><table>
+    <thead><tr><th>Mảnh</th><th>SL</th><th>Rộng × cao (cm)</th><th>Chi tiết</th><th>Lấy từ tờ</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sw" style="background:var(--g)"></span><b>Thân</b></td><td>1</td><td>18 × 29,7</td><td>Từ dưới lên: 11 · gấp 0,3 · 11,2 · gấp 0,3 · thẳng 2 <span class="tag t1">video ghi</span><br>Đỉnh ở giữa, cách mép 9 cm <span class="tag t1">video ghi</span> · chóp tam giác cao 4,9 <span class="tag t2">tính ra</span></td><td>X1</td></tr>
+      <tr><td><span class="sw" style="background:var(--g)"></span><b>Tấm giữa</b></td><td>1</td><td>16,8 × 10,5</td><td>Không gấp <span class="tag t1">video ghi</span></td><td>X3</td></tr>
+      <tr><td><span class="sw" style="background:var(--g)"></span><b>Cánh phải</b></td><td>1</td><td>20 × 10,5</td><td>Tai gấp 3 cm bên trái <span class="tag t1">video ghi</span> · mặt cánh còn 17 <span class="tag t2">tính ra</span></td><td>X2</td></tr>
+      <tr><td><span class="sw" style="background:var(--g)"></span><b>Cánh trái</b></td><td>1</td><td>17,5 × 10,5</td><td>Tai gấp 3 cm bên phải <span class="tag t1">video ghi</span> · mặt cánh còn 14,5 <span class="tag t2">tính ra</span></td><td>X2</td></tr>
+      <tr><td><span class="sw" style="background:var(--c)"></span><b>Lót nắp</b></td><td>1</td><td>17 × 6</td><td>Cạnh bên thẳng 1,5, rồi vát lên đỉnh <span class="tag t1">video ghi</span></td><td>K2</td></tr>
+      <tr><td><span class="sw" style="background:var(--c)"></span><b>Lót đáy</b></td><td>1</td><td>17 × 10</td><td><span class="tag t1">video ghi</span></td><td>K1</td></tr>
+      <tr><td><span class="sw" style="background:var(--c)"></span><b>Thanh trượt</b></td><td>1</td><td>29,7 × 9,2</td><td>Đầu phải 6 cm, kế đó 8 ô gấp 1 cm <span class="tag t1">video ghi</span><br>Đuôi kéo còn lại 15,7 <span class="tag t2">tính ra</span></td><td>K1</td></tr>
+      <tr><td><span class="sw" style="background:var(--c)"></span><b>Đai</b></td><td>1</td><td>20 × 2,5</td><td><span class="tag t1">video ghi</span> · 2 nếp gấp ở 3,8 và 13,5 cm <span class="tag t3">ước lượng</span></td><td>K2</td></tr>
+      <tr><td><span class="sw" style="background:linear-gradient(90deg,var(--g) 50%,var(--c) 50%)"></span><b>Thẻ ảnh</b></td><td>8<br><small>4 xanh<br>4 kem</small></td><td>6 × 9,2</td><td>Bo tròn 2 góc bên phải <span class="tag t1">video ghi</span> · bán kính 5 mm <span class="tag t3">ước lượng</span></td><td>X2 ×3, X3 ×1<br>K1 ×2, K2 ×2</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid" style="margin-top:16px">
+    <div class="box dia" id="d-body"></div>
+    <div class="box dia" id="d-slider" style="grid-column:span 1"></div>
+  </div>
+</section>
+
+<section id="cat-a4">
+  <h2>3. Cắt từ 5 tờ A4 (21 × 29,7 cm)</h2>
+  <p>Xem hoạt hoạ để biết đặt thước ở đâu, đo bao nhiêu, cắt đường nào trước. Sau đó chọn <b>kẻ tay</b> theo số, hoặc <b>in mẫu 1:1</b> rồi cắt theo nét.</p>
+  <div class="box cutter" id="cutter">
+    <div class="cut-tabs"></div>
+    <h3 class="cut-title"></h3>
+    <div class="cut-stage" role="img" aria-label="Hoạt hoạ cắt giấy"></div>
+    <p class="cut-cap" aria-live="polite"></p>
+    <div class="cut-bar" title="Bấm để tua"><i></i></div>
+    <div class="cut-ctrl">
+      <button data-act="prev">◀ Bước trước</button><button class="main btn" data-act="play">▶ Xem cắt</button><button data-act="next">Bước sau ▶</button>
+      <span>Tốc độ:</span><button data-speed="0.5">0,5×</button><button class="on" data-speed="1">1×</button><button data-speed="2">2×</button>
+    </div>
+    <details><summary>Danh sách bước của tờ này</summary><ol class="cut-list"></ol></details>
+  </div>
+  <div class="row"><a class="btn main" href="mau-cat-A4.pdf" target="_blank">⬇ Mở PDF mẫu cắt (5 trang)</a></div>
+  <div class="tip">Khi in chọn <b>100% / Actual size</b>, rồi đo thước 5 cm in trên trang 3 và 5. Máy in không in sát mép (~4 mm), nên mép giấy thật chính là đường cắt ở đó. Nếu in thẳng lên giấy màu, mỗi trang phải nạp đúng màu: trang 1–3 xanh, trang 4–5 kem. Máy in không ăn giấy dày thì in giấy thường, kẹp chồng lên giấy bìa rồi cắt cả hai.</div>
+  <div class="grid" id="sheets"></div>
+  <div class="tip">Thân dùng trọn chiều dài 29,7 cm của A4. Giấy của bạn phải đúng A4. Cắt xong đánh bút chì mặt sau tên từng mảnh để khỏi lẫn (Cánh trái và Cánh phải rất giống nhau).</div>
+</section>
+
+<section id="cac-buoc">
+  <h2>4. Làm từng bước <small id="prog" style="font:14px system-ui;color:var(--mute)"></small></h2>
+  <div id="steps"></div>
+</section>
+
+<section id="co-che">
+  <h2>5. Hiểu cơ chế để không dán sai</h2>
+  <p>Cứ kéo thêm khoảng <b>2 cm</b> thì một thẻ lật sang trái. Kéo tiếp, thẻ đã lật <b>cuộn theo nếp gập ra mặt sau</b> thanh trượt, các thẻ lật đầu tiên chui qua trong lòng đai. Vì vậy đai phải lỏng. Đẩy đuôi vào, thẻ quay trở ra.</p>
+  <div class="box dia" id="d-cards"></div>
+  <div class="box dia" id="d-band" style="margin-top:16px"></div>
+</section>
+
+<section id="loi">
+  <h2>6. Lỗi thường gặp</h2>
+  <div class="box scroll"><table>
+    <thead><tr><th>Hiện tượng</th><th>Nguyên nhân hay gặp</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr><td>Kéo bị kẹt</td><td>Đai chặt quá nên thẻ không chui qua được, ảnh dán quá dày, hoặc keo lem vào đuôi kéo</td><td>Làm đai mới, chừa khe; dùng ảnh in giấy mỏng; chỉ bôi keo đúng chỗ ghi</td></tr>
+      <tr><td>Thẻ không lật</td><td>Bôi keo quá 1 cm nên thẻ dính chết; vạch gấp chưa miết</td><td>Gỡ thẻ khi keo còn ướt; gấp qua lại từng vạch cho mềm</td></tr>
+      <tr><td>Thẻ lật sai thứ tự</td><td>Dán từ trái sang phải</td><td>Phải dán từ phải (sát đoạn 6 cm) sang trái</td></tr>
+      <tr><td>Cả cụm tuột ra khi kéo</td><td>Quên dán đầu thanh trượt vào mặt trong đai</td><td>Dán 2,5 cm cuối đầu phải vào đoạn giữa đai</td></tr>
+      <tr><td>Kéo mà cả cụm đi theo</td><td>Dán đai vào Tấm giữa chưa chắc</td><td>Bôi thêm keo ở mặt sau đai, đè sách 10 phút</td></tr>
+      <tr><td>Cánh đóng bị phồng, bung</td><td>Gấp cánh sát quá so với độ dày chồng thẻ</td><td>Đóng thử trước khi keo khô, xê tai gấp ra 1–2 mm</td></tr>
+      <tr><td>Giấy cong vênh</td><td>Dùng keo nước nhiều</td><td>Dùng keo khô / băng keo 2 mặt, ép dưới sách</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="video">
+  <h2>7. Video gốc</h2>
+  <video id="vid" controls preload="metadata" playsinline src="assets/video.mp4"></video>
+  <div class="row"><span>Tốc độ:</span><button data-rate="0.25">0,25×</button><button data-rate="0.5">0,5×</button><button data-rate="1">1×</button></div>
+</section>
+</main>
+
+<script src="pieces.js"></script>
+<script src="cat.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ================= MÔ PHỎNG ================= */
+const S = 20; // px mỗi cm
+const cam = $('#cam');
+function el(parent, cls, x, y, w, h, extra = '') {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.style.cssText = `left:${x * S}px;top:${y * S}px;width:${w * S}px;height:${h * S}px;${extra}`;
+  parent.appendChild(d);
+  return d;
+}
+const poly = p => `clip-path:polygon(${p});`;
+// thân giữa
+el(cam, 'flat green', 0, 0, 18, 11.5);
+// nắp tam giác
+const flapTop = el(cam, 'p', 0, -7.05, 18, 7.05, 'transform-origin:50% 100%;');
+const ti = el(flapTop, 'f green', 0, 0, 18, 7.05, poly('0 100%,0 69.5%,50% 0,100% 69.5%,100% 100%'));
+el(ti, 'lin cream', .5, .75, 17, 6, poly('0 100%,0 75%,50% 0,100% 75%,100% 100%'));
+el(flapTop, 'f green', 0, 0, 18, 7.05, poly('0 0,0 30.5%,50% 100%,100% 30.5%,100% 0') + 'transform:rotateX(180deg);filter:brightness(1.05);')
+  .innerHTML = '<svg viewBox="0 0 180 70.5" preserveAspectRatio="none" width="100%" height="100%"><polyline points="0,21.5 90,70.5 180,21.5" fill="none" stroke="rgba(60,75,30,.45)" stroke-width="1.6"/></svg>';
+// đáy
+const flapBot = el(cam, 'p', 0, 11.5, 18, 11.15, 'transform-origin:50% 0;');
+const bi = el(flapBot, 'f green', 0, 0, 18, 11.15);
+el(bi, 'lin cream', .5, .65, 17, 10);
+el(flapBot, 'f green', 0, 0, 18, 11.15, 'transform:rotateX(180deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);');
+// hai cánh (bản lề ở mép tấm giữa)
+const flapL = el(cam, 'p', .6 - 14.5, .5, 14.5, 10.5, 'transform-origin:100% 50%;');
+const flapR = el(cam, 'p', 17.4, .5, 17, 10.5, 'transform-origin:0 50%;');
+[flapL, flapR].forEach(f => {
+  el(f, 'f green', 0, 0, parseFloat(f.style.width) / S, 10.5, 'filter:brightness(.97);');
+  el(f, 'f green', 0, 0, parseFloat(f.style.width) / S, 10.5, 'transform:rotateY(180deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);');
+});
+// tấm giữa + cụm trượt
+el(cam, 'flat green', .6, .5, 16.8, 10.5, 'transform:translateZ(1px);');
+const X0 = 1.15, Y0 = 1.15;
+const tail = el(cam, 'flat cream', X0, Y0, 15.7, 9.2, 'transform:translateZ(1.6px);filter:brightness(.96);');
+const front = el(cam, 'flat cream', X0, Y0, 14, 9.2, 'transform:translateZ(2.2px);');
+el(cam, 'flat cream', X0 + 11.5, Y0 - .25, 2.5, 9.7, 'transform:translateZ(2.7px);filter:brightness(1.03);');
+const tab = el(cam, 'flat', X0 + 14, Y0, 1.7, 9.2, 'transform:translateZ(3px);');
+tab.id = 'tab'; tab.title = 'Kéo sang phải';
+const cards = [];
+for (let k = 1; k <= 8; k++) { // k=1 dán đầu tiên (dưới cùng), k=8 trên cùng
+  const c = el(cam, 'p', X0, Y0, 6, 9.2, 'transform-origin:0 50%;transition:none;pointer-events:none;');
+  const col = k % 2 ? 'green' : 'cream';
+  const a = document.createElement('div'), b = document.createElement('div');
+  a.className = 'cardface ' + col; b.className = 'cardface bk ' + col;
+  a.textContent = 9 - k; b.textContent = (9 - k) + '′';
+  c.append(a, b);
+  cards.push({ c, k, a, b });
+}
+
+let pull = 0, stage = 0;
+function setPull(p) {
+  pull = Math.max(0, Math.min(16, p));
+  const f = pull / 2; // nếp gập đi bằng nửa quãng kéo
+  front.style.left = (X0 + f) * S + 'px'; front.style.width = (14 - f) * S + 'px';
+  tail.style.left = (X0 + f) * S + 'px'; tail.style.width = (15.7 + f) * S + 'px';
+  tab.style.left = (X0 + Math.max(14, 15.7 + pull - 2.2)) * S + 'px';
+  tab.style.width = (pull ? 2.2 : 1.7) * S + 'px';
+  cards.forEach(({ c, k }) => {
+    const u = 8 - k, t = Math.max(0, Math.min(1, f - u));
+    // lật xong, chân thẻ đi tiếp ra mặt sau thanh trượt nên thẻ rút dần vào dưới nếp gập
+    const behind = Math.max(0, f - u - 1), s = Math.min(1, behind / .4);
+    const x = Math.max(u, f) + behind;
+    const z = ((2.6 + k) * (1 - t) + (2.6 + 9 - k) * t) * (1 - s) + (1.05 + (9 - k) * .06) * s;
+    c.style.left = (X0 + x) * S + 'px';
+    c.style.transform = `translateZ(${z}px) rotateY(${-180 * t}deg)`;
+  });
+  $('#pull').value = pull;
+  $('#pullv').textContent = pull.toFixed(1).replace('.', ',') + ' cm';
+}
+const HINT = ['Phong bì đóng', 'Mở nắp tam giác', 'Lật phần đáy xuống', 'Mở cánh phải', 'Mở cánh trái — giờ hãy kéo đuôi giấy sang phải →'];
+const BOX = [[0, 18, 0, 11.5], [0, 18, -7.05, 11.5], [0, 18, -7.05, 22.65], [0, 34.4, -7.05, 22.65], [-13.9, 34.4, -7.05, 22.65]];
+function fit() {
+  const [x1, x2, y1, y2] = BOX[stage], r = $('#stage').getBoundingClientRect();
+  const k = Math.min(r.width * .94 / ((x2 - x1) * S), (r.height - 70) / ((y2 - y1) * S), stage ? 2 : 1.5);
+  cam.style.transform = `translateY(-12px) rotateX(${stage ? 16 : 7}deg) scale(${k}) translate(${-(x1 + x2) / 2 * S}px,${-(y1 + y2) / 2 * S}px)`;
+}
+function setStage(n) {
+  stage = n;
+  const set = (e, open, rot, zo, zc) => e.style.transform = `translateZ(${open ? zo : zc}px) ${rot}(${open ? 0 : e.dataset.a}deg)`;
+  flapTop.dataset.a = -180; flapBot.dataset.a = 180; flapL.dataset.a = 180; flapR.dataset.a = -180;
+  set(flapTop, n >= 1, 'rotateX', 0, 24);
+  set(flapBot, n >= 2, 'rotateX', 0, 20);
+  set(flapR, n >= 3, 'rotateY', .6, 17);
+  set(flapL, n >= 4, 'rotateY', .6, 14);
+  if (n < 4) setPull(0);
+  $('#hint').textContent = HINT[n];
+  $$('[data-st]').forEach(b => b.classList.toggle('on', +b.dataset.st === n));
+  fit();
+}
+let run = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function stopPlay() { run++; $('#play').textContent = '▶ Diễn như video'; }
+function tween(to, ms, id) {
+  return new Promise(res => {
+    const from = pull, t0 = performance.now();
+    (function tick(now) {
+      if (id !== run) return res();
+      const t = Math.min(1, Math.max(0, (now - t0) / ms));
+      setPull(from + (to - from) * (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2));
+      t < 1 ? requestAnimationFrame(tick) : res();
+    })(t0);
+  });
+}
+async function play() {
+  const id = ++run; $('#play').textContent = '⏸ Dừng';
+  setStage(0);
+  while (id === run) {
+    for (const n of [0, 1, 2, 3, 4]) { if (id !== run) return; setStage(n); await wait(n ? 1100 : 1300); }
+    await tween(16, 4200, id); await wait(900); await tween(0, 3000, id); await wait(700);
+    for (const n of [3, 2, 1, 0]) { if (id !== run) return; setStage(n); await wait(900); }
+    await wait(600);
+  }
+}
+$('#play').onclick = () => $('#play').textContent.startsWith('⏸') ? stopPlay() : play();
+$$('[data-st]').forEach(b => b.onclick = () => { stopPlay(); setStage(+b.dataset.st); });
+$('#pull').oninput = e => { stopPlay(); const v = +e.target.value; if (stage < 4) setStage(4); setPull(v); };
+let drag = null;
+tab.addEventListener('pointerdown', e => { if (stage < 4) return; stopPlay(); drag = { x: e.clientX, p: pull }; tab.setPointerCapture(e.pointerId); e.preventDefault(); });
+tab.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const k = +(/scale\(([\d.]+)\)/.exec(cam.style.transform) || [0, 1])[1];
+  setPull(drag.p + (e.clientX - drag.x) / (S * k));
+});
+tab.addEventListener('pointerup', () => drag = null);
+tab.addEventListener('pointercancel', () => drag = null);
+addEventListener('resize', fit);
+
+let urls = [];
+function paint() {
+  const tren = [...cards].reverse(), faces = [...tren.map(c => c.a), ...tren.map(c => c.b)]; // 8 mặt trước (thẻ trên cùng trước) rồi 8 mặt sau, như trang in ảnh
+  faces.forEach((f, i) => {
+    const u = urls.length ? urls[i % urls.length] : null;
+    f.style.backgroundImage = u ? `url("${u}")` : '';
+    f.classList.toggle('photo', !!u);
+  });
+}
+$('#files').onchange = e => {
+  urls.forEach(URL.revokeObjectURL);
+  urls = [...e.target.files].map(f => URL.createObjectURL(f));
+  paint(); stopPlay(); setStage(4);
+};
+$('label.btn').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#files').click(); } };
+$('#clear').onclick = () => { urls.forEach(URL.revokeObjectURL); urls = []; $('#files').value = ''; paint(); };
+// khung hình đầu đặt thẳng vào vị trí, không chạy hiệu ứng từ góc
+const anim = [cam, ...$$('#cam .p')].filter(e => !e.style.transition);
+anim.forEach(e => e.style.transition = 'none');
+setPull(0); setStage(0); cam.getBoundingClientRect();
+anim.forEach(e => e.style.transition = '');
+setTimeout(() => { if (!run && stage === 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) play(); }, 700);
+
+/* ================= BẢN VẼ ================= */
+const T = (x, y, s, size = 6, anchor = 'middle', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+const L = (x1, y1, x2, y2, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${dash ? '#2f6b3a' : '#444'}" stroke-width=".6" ${dash ? 'stroke-dasharray="3 2"' : ''}/>`;
+const R = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#333" stroke-width=".6" ${extra}/>`;
+const SVG = (vb, inner) => `<svg viewBox="${vb}" fill="#222" font-family="system-ui,sans-serif">${inner}</svg>`;
+const vdim = (x, y1, y2, s) => L(x, y1, x, y2) + L(x - 3, y1, x + 3, y1) + L(x - 3, y2, x + 3, y2) + T(x + 5, (y1 + y2) / 2 + 2.5, s, 8, 'start');
+
+$('#d-body').innerHTML = '<h3>Thân (cm)</h3>' + SVG('-8 -22 262 345',
+  `<polygon points="0,49 90,0 180,49 180,297 0,297" fill="#bccb93" stroke="#333" stroke-width=".8"/>` +
+  [69, 72, 184, 187].map(y => L(0, y, 180, y, true)).join('') +
+  T(90, -8, '9 cm tới đỉnh · rộng 18', 9) + T(90, 40, 'NẮP', 9) + T(90, 132, 'GIỮA (lưng)', 10) + T(90, 245, 'ĐÁY (mặt trước)', 10) +
+  vdim(190, 0, 49, '4,9') + vdim(190, 49, 69, '2') + vdim(214, 66, 75, 'gấp 0,3') + vdim(190, 72, 184, '11,2') + vdim(214, 181, 190, 'gấp 0,3') + vdim(190, 187, 297, '11') +
+  L(0, 308, 180, 308) + T(90, 319, '18', 9));
+
+$('#d-slider').innerHTML = '<h3>Thanh trượt và Đai (cm)</h3>' + SVG('-6 -20 310 268',
+  R(0, 0, 297, 92, '#ecd6a6') + R(237, 0, 60, 92, '#e2c37f') + R(272, 0, 25, 92, '#f2c94c', 'opacity=".85"') +
+  [157, 167, 177, 187, 197, 207, 217, 227, 237].map(x => L(x, 0, x, 92, true)).join('') +
+  T(78, 49, 'đuôi kéo 15,7', 9) + T(197, -6, '8 ô × 1', 9) + T(267, -6, 'đầu 6', 9) +
+  T(284, 106, 'vùng vàng 2,5', 8, 'end') + T(284, 117, '= chỗ dán đai', 8, 'end') + T(6, 106, 'cao 9,2 · dài 29,7', 8, 'start') +
+  T(0, 145, 'Đai 20 × 2,5', 10, 'start', 'font-weight="700"') +
+  R(0, 155, 200, 25, '#ecd6a6') + R(38, 155, 97, 25, '#f2c94c', 'opacity=".85"') + L(38, 155, 38, 180, true) + L(135, 155, 135, 180, true) +
+  T(19, 193, '3,8', 9) + T(86, 193, '9,7 (mặt trước)', 9) + T(167, 193, '6,5', 9) +
+  T(0, 212, 'Hai đầu 3,8 và 6,5 vòng ra sau, chồng nhau khoảng 0,6 cm.', 8.5, 'start') +
+  T(0, 226, 'Nếp gấp là ước lượng từ hình: ướm lên thanh trượt rồi mới miết.', 8.5, 'start'));
+
+// cỡ ảnh trên thẻ (đơn vị vẽ: mm)
+(() => {
+  const the = x => `<path d="M${x},0H${x + 55}a5,5 0 0 1 5,5V87a5,5 0 0 1 -5,5H${x}Z" fill="#bccb93" stroke="#333" stroke-width=".6"/>`;
+  const anh = (x, w, s) => `<rect x="${x}" y="2" width="${w}" height="88" rx="2" fill="#bcd7ee" stroke="#2f6bb3" stroke-width=".6"/>` +
+    T(x + w / 2, 42, 'ẢNH', 8, 'middle', 'font-weight="700"') + T(x + w / 2, 53, s, 7.5);
+  // mặt sau là ảnh gương: bản lề và dải dán nằm bên phải
+  const sau = `<g transform="translate(250,0) scale(-1,1)">${the(0)}<rect x="0" y="0" width="10" height="92" fill="#c9771e" opacity=".75"/></g>`;
+  $('#d-photo').innerHTML = SVG('-24 -16 298 130',
+    T(30, -6, 'MẶT TRƯỚC thẻ 6 × 9,2', 7.5) + the(0) + anh(2, 56, '5,6 × 8,8') + T(30, 102, 'viền 2 mm quanh ảnh', 6.5) +
+    T(220, -6, 'MẶT SAU thẻ', 7.5) + sau + anh(192, 46, '4,6 × 8,8') + T(220, 102, 'chừa 1 cm bản lề (cam)', 6.5) +
+    T(125, 40, 'mặt trước: ảnh gần kín', 6.5) + T(125, 52, 'mặt sau: hẹp hơn 1 cm', 6.5) + T(125, 64, 'vì dải đó nằm ở nếp gập', 6.5));
+})();
+// sơ đồ vị trí 8 thẻ
+(() => {
+  let g = R(0, 128, 297, 12, '#ecd6a6') + [157, 167, 177, 187, 197, 207, 217, 227, 237].map(x => L(x, 128, x, 140, true)).join('');
+  for (let k = 1; k <= 8; k++) {
+    const x = 227 - (k - 1) * 10, y = 112 - (k - 1) * 13;
+    g += R(x, y, 60, 9, k % 2 ? '#bccb93' : '#ecd6a6') + R(x, y, 10, 9, '#c9771e', 'opacity=".8"') +
+      T(x - 4, y + 7.5, `thẻ dán thứ ${k} · ${k % 2 ? 'xanh' : 'kem'} · mép trái ở ${(22.7 - k + 1).toFixed(1).replace('.', ',')}`, 6.6, 'end', 'stroke="#fffdf8" stroke-width="3" paint-order="stroke"');
+  }
+  // vạch dóng vẽ trước để chữ nằm đè lên trên
+  g = Array.from({ length: 8 }, (_, i) => L(227 - i * 10, 121 - i * 13, 227 - i * 10, 128, true)).join('') + g;
+  g += T(0, 154, '0', 7, 'start') + T(157, 154, '15,7', 7) + T(237, 154, '23,7', 7) + T(297, 154, '29,7', 7, 'end') +
+    T(0, 170, 'Nhìn từ cạnh bên. Ô cam = 1 cm dán keo.', 7.2, 'start') +
+    T(0, 181, 'Phần còn lại của thẻ để tự do, đè lên thẻ dán trước.', 7.2, 'start');
+  $('#d-cards').innerHTML = '<h3>Vị trí 8 thẻ trên thanh trượt (đo từ đầu đuôi kéo, cm)</h3>' + SVG('-4 8 306 180', g);
+})();
+// mặt cắt
+(() => {
+  const P = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const g = R(10, 118, 280, 9, '#bccb93') + T(14, 140, 'Tấm giữa', 8, 'start') +
+    P('M225 60 H275 M225 106 H275', '#c9771e', 4) +                       // đai: mặt cắt chỉ thấy 2 mặt trước, sau
+    P('M270 66 H40 Q28 79 40 92 H292', '#b99a55', 3) +                     // thanh trượt gập chữ U
+    [0, 1, 2, 3].map(i => P(`M${45 + i * 22} ${64 - 0} L${52 + i * 22} ${30 + i * 5} H${150 + i * 22}`, i % 2 ? '#8fa263' : '#c4ab70', 2)).join('') +
+    T(45, 20, 'thẻ ảnh (vẽ 4 trên 8)', 8, 'start') + T(120, 79, 'đầu phải: DÁN 2,5 cm cuối vào đai', 8) + T(110, 106, 'đuôi kéo: trượt TỰ DO trong đai', 8) +
+    T(298, 103, 'kéo →', 8, 'end') + T(250, 48, 'đai', 9, 'middle', 'fill="#a35d12" font-weight="700"') +
+    L(250, 106, 250, 118) + T(246, 115, 'dán', 7, 'end') + L(262, 54, 262, 66) + T(278, 49, 'dán', 7) +
+    T(0, 158, 'Hai điểm dán: (1) mặt trước đai ↔ đầu thanh trượt · (2) mặt sau đai ↔ Tấm giữa.', 7.2, 'start') +
+    T(0, 169, 'Đuôi kéo không dán vào đâu.', 7.2, 'start') +
+    T(0, 180, 'Hai cạnh đai vòng qua mép trên, mép dưới (không thấy ở mặt cắt này).', 7.2, 'start');
+  $('#d-band').innerHTML = '<h3>Mặt cắt: đai giữ cái gì, thả cái gì</h3>' + SVG('-4 8 306 178', g);
+})();
+
+/* ================= CẮT A4 ================= */
+mountCutter($('#cutter'));
+$('#sheets').innerHTML = SHEETS.map((s, i) => `
+  <div class="box sheet"><h3><span class="sw" style="background:${PAPER[s.color]}"></span>Tờ ${i + 1} · ${s.title}</h3>
+  ${sheetSVG(s)}<ol>${s.cut.map(c => `<li>${c}</li>`).join('')}</ol></div>`).join('');
+
+/* ================= CÁC BƯỚC ================= */
+const STEPS = [
+  ['Cắt đủ mảnh', 6.3, 20, ['p01'], ['Cắt theo mục 3. Đếm lại: 4 mảnh xanh lớn, 4 mảnh kem, 8 thẻ.', 'Bo tròn 2 góc <b>bên phải</b> của cả 8 thẻ.', 'Kẻ chìm mọi vạch gấp bằng bút bi hết mực trước khi gấp.'], ''],
+  ['Gấp Thân thành phong bì', 19.7, 23.7, ['p02'], ['Gấp 4 vạch của Thân: hai cặp vạch cách nhau <b>3 mm</b> tạo gáy.', 'Đáy (11 cm) gấp lên trước, nắp tam giác gấp xuống đè lên.', 'Đóng thử, nhìn cạnh bên: gáy phải vuông, còn chỗ cho ruột.'], ''],
+  ['Gấp tai Cánh trái và Cánh phải', 23.7, 28.6, ['p03'], ['Cánh phải: gấp tai 3 cm ở mép <b>trái</b>.', 'Cánh trái: gấp tai 3 cm ở mép <b>phải</b>.', 'Cả hai tai gập về phía <b>sau</b>. Ướm lên Thân xem hai cánh đóng gọn.'], ''],
+  ['Dán 2 tấm lót vào Thân', 28.6, 32.5, ['p04'], ['Lót nắp dán vào mặt trong nắp tam giác, viền xanh đều khoảng 5 mm.', 'Lót đáy 17 × 10 dán vào mặt trong phần đáy 11 cm, viền đều 5 mm.', 'Phần giữa 11,2 cm <b>không</b> lót.'], ''],
+  ['Gấp Thanh trượt', 32.5, 35.8, ['p05'], ['Gấp qua gấp lại cả <b>9 vạch</b> (8 ô × 1 cm) cho thật mềm.', 'Gập đuôi dài 15,7 cm ra <b>sau</b> tại vạch 15,7.', 'Khi gập, đuôi thò quá đầu 6 cm khoảng 1,7 cm: đó là tay kéo.'], ''],
+  ['Dán 8 thẻ, từ PHẢI sang TRÁI', 35.8, 42.9, ['p06a', 'p06b'], ['Thẻ 1 (<b>xanh</b>): chỉ bôi keo ô 1 cm sát đoạn 6 cm, mép vuông của thẻ trùng vạch 22,7, thẻ phủ về bên phải.', 'Thẻ 2 (<b>kem</b>): ô kế bên trái, vạch 21,7. Đè lên thẻ 1.', 'Cứ thế xen màu: xanh, kem, xanh, kem… thẻ thứ 8 (kem) ở vạch 15,7 nằm trên cùng.', 'Xong sẽ thấy 7 sọc 1 cm xen màu lộ ra bên phải thẻ trên cùng.'], 'Keo chỉ nằm trong đúng 1 cm. Lem ra là thẻ không lật được.'],
+  ['Thử lật', 42.9, 44.9, ['p07'], ['Đặt phẳng, giữ đầu 6 cm, kéo đuôi: các thẻ phải bật sang trái lần lượt.', 'Thẻ nào ì thì miết lại vạch gấp của ô đó.', 'Đợi keo khô hẳn rồi mới làm tiếp.'], ''],
+  ['Ướm Đai quanh cụm thẻ (để lỏng)', 44.9, 54.5, ['p08a', 'p08b'], ['Đai là vòng giấy ôm quanh đầu phải của thanh trượt, theo chiều cao 9,2.', 'Gấp 2 nếp: đoạn giữa dài khoảng 9,7 cm để hở mỗi bên 2–3 mm.', 'Chỗ dán là <b>2,5 cm cuối đầu phải</b> của thanh trượt, ở mặt trước. Thẻ 1 che gần hết, còn lộ khoảng 1 cm ngoài mép phải.'], 'Video nhắc: nếp gấp của đai phải lỏng, đủ chỗ cho ảnh trượt ra vào mà không kẹt.'],
+  ['Dán Đai: chỉ dán mặt trước', 54.5, 59.2, ['p09'], ['Bôi keo <b>chỉ đoạn giữa</b> của đai.', 'Lật tạm các thẻ sang trái, áp đoạn giữa đai vào 2,5 cm cuối đầu thanh trượt.', 'Không bôi keo vào thẻ.'], ''],
+  ['Dán hai đầu Đai ở mặt sau', 59.2, 62.9, ['p10a', 'p10b'], ['Vòng hai đầu đai ra sau cả hai lớp thanh trượt.', 'Dán hai đầu <b>vào nhau</b>, không dán vào đuôi kéo.', 'Nhìn nghiêng phải thấy khe hở giữa đai và giấy.'], ''],
+  ['Kéo thử lần hai', 62.9, 66.9, ['p11'], ['Cầm đai, kéo đuôi ra rồi đẩy vào vài lần.', 'Phải trượt nhẹ tay. Kẹt thì làm đai khác rộng hơn 1 mm (còn dư giấy ở tờ K2).'], ''],
+  ['Dán cụm ảnh lên Tấm giữa', 66.9, 72.9, ['p12'], ['Lật cụm ra sau, bôi keo <b>cả mặt lưng của đai</b> (suốt chiều dài đoạn sau, không chỉ chỗ hai đầu chồng nhau). Không để lem sang đuôi kéo.','Dán vào giữa Tấm giữa: chừa trái, phải khoảng 5–6 mm; trên, dưới khoảng 6 mm.', 'Đè 1 phút, rồi kéo thử: cụm đứng yên, chỉ đuôi trượt.'], ''],
+  ['Dán 2 cánh ra sau Tấm giữa', 72.9, 76.7, ['p13'], ['Bôi keo lên tai 3 cm của Cánh trái, dán vào <b>mặt sau</b> Tấm giữa, nếp gấp trùng mép trái.', 'Làm tương tự với Cánh phải ở mép phải.', 'Đóng thử: <b>cánh trái trước, cánh phải sau</b>.'], ''],
+  ['Dán Tấm giữa vào Thân', 76.7, 83, ['p14'], ['<b>Ướm khô trước:</b> đặt Tấm giữa vào chỗ, đóng cả phong bì. Nếu ruột dày hơn gáy 3 mm làm phong bì phồng, nới 2 vạch gáy rộng thêm 1–2 mm.', 'Bôi keo kín mặt sau Tấm giữa (đè luôn lên 2 tai).','Dán vào chính giữa phần 11,2 cm: chừa trái, phải 6 mm; trên, dưới khoảng 3–4 mm.', 'Đóng theo thứ tự: cánh trái → cánh phải → đáy lên → nắp xuống. Ép dưới sách 30 phút.'], ''],
+  ['Trang trí', 83, 97.8, ['p15'], ['Dán ảnh lên 8 thẻ (cả mặt sau nếu muốn), viết lời nhắn lên lót đáy và lót nắp.', 'Dán ảnh <b>sau khi đã kéo thử ổn</b>; đừng dán vật dày lên thẻ.', 'Dán xong vài thẻ thì <b>kéo hết cỡ thử lại</b>: thẻ phải chui qua đai được, nhất là khi dán ảnh hai mặt.','Niêm nắp bằng sticker hoặc sáp.'], ''],
+];
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+let done = [];
+try { done = JSON.parse(localStorage.getItem('thac-anh-done')) || []; } catch {}
+$('#steps').innerHTML = STEPS.map(([title, a, b, imgs, items, tip], i) => `
+  <article class="box step" id="b${i + 1}">
+    <figure class="imgs2">${imgs.map(n => `<img src="assets/${n}.jpg" alt="Bước ${i + 1}: ${title} (hình từ video)" loading="lazy">`).join('')}</figure>
+    <div><h3><span class="num">${i + 1}</span>${title}</h3>
+      <ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>${tip ? `<div class="tip">${tip}</div>` : ''}
+      <div class="row"><button data-seek="${a}" data-end="${b}">▶ Xem đoạn video ${mmss(a)}–${mmss(b)}</button>
+      <label class="chk"><input type="checkbox" data-done="${i}" ${done.includes(i) ? 'checked' : ''}> Đã xong</label></div>
+    </div></article>`).join('');
+function progress() {
+  const c = $$('[data-done]');
+  c.forEach(x => x.closest('.step').classList.toggle('done', x.checked));
+  const d = c.filter(x => x.checked).map(x => +x.dataset.done);
+  $('#prog').textContent = `${d.length}/${c.length} bước xong`;
+  try { localStorage.setItem('thac-anh-done', JSON.stringify(d)); } catch {}
+}
+$$('[data-done]').forEach(x => x.onchange = progress); progress();
+const vid = $('#vid'); let end = null;
+$$('[data-seek]').forEach(b => b.onclick = () => {
+  stopPlay(); end = +b.dataset.end; vid.currentTime = +b.dataset.seek; vid.play().catch(() => {});
+  vid.scrollIntoView({ block: 'center' });
+});
+vid.ontimeupdate = () => { if (end && vid.currentTime >= end) { vid.pause(); end = null; } };
+$$('[data-rate]').forEach(b => b.onclick = () => vid.playbackRate = +b.dataset.rate);
+// Bản đăng online không kèm video gốc và hình cắt từ video (của kênh khác): ẩn các phần cần tới chúng.
+function boVideo() {
+  document.body.classList.add('khong-video');
+  $$('#video, a[href="#video"], [data-seek], .step figure').forEach(e => e.remove());
+}
+if (vid.error) boVideo(); else vid.addEventListener('error', boVideo);
+</script>
+</body>
+</html>

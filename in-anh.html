@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cắt và xếp ảnh để in — phong bì thác ảnh</title>
+<style>
+:root { --bg:#f6f2e9; --card:#fffdf8; --ink:#27291f; --mute:#6d6f60; --line:#e2dac6; --g:#bccb93; --gd:#8fa263; --c:#ecd6a6; --cd:#d3b777; --acc:#4f6b2f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+h1 { font-size:28px; line-height:1.25; margin:12px 0 6px; }
+h2 { font-size:20px; margin:30px 0 4px; }
+.sub { color:var(--mute); margin:4px 0 12px; font-size:14.5px; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+button, .btn { font:inherit; font-size:14px; border:1px solid var(--gd); background:var(--card); color:var(--ink); border-radius:99px; padding:6px 13px; cursor:pointer; text-decoration:none; display:inline-block; }
+button:hover, .btn:hover { background:var(--g); }
+.btn.main, button.main { background:var(--acc); border-color:var(--acc); color:#fff; }
+button:disabled { opacity:.45; cursor:default; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.slots { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; }
+.slot { background:var(--card); border:1px solid var(--line); border-top:5px solid var(--line); border-radius:12px; padding:10px; width:170px; text-align:center; }
+.slot.cream { border-top-color:var(--cd); } .slot.green { border-top-color:var(--gd); }
+.slot.big { width:300px; max-width:100%; }
+@media (max-width:420px) { .slot:not(.big) { width:calc(50% - 6px); padding:8px; } }
+.slot b { display:block; font-size:14px; }
+.slot small { display:block; color:var(--mute); font-size:12px; line-height:1.4; min-height:34px; }
+.slot canvas { display:block; margin:6px auto; max-width:100%; height:auto; background:#efeadd; cursor:pointer; }
+.slot canvas.full { cursor:grab; }
+.slot canvas.full:active { cursor:grabbing; }
+.slot.sua canvas.full { touch-action:none; outline:3px solid var(--acc); }
+.slot .row button.chinh { display:none; }
+@media (pointer:coarse) { .slot .row button.chinh { display:inline-block; } }
+.slot .row { justify-content:center; gap:4px; }
+.slot .row button { padding:3px 9px; font-size:13px; }
+.slot input[type=range] { width:100%; }
+.warn { color:#a4480f; font-size:12.5px; min-height:20px; }
+.slot:not(.has) .only { visibility:hidden; }
+#pages { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; }
+#pages canvas { width:210px; height:auto; border:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+.tip { background:#fbefd6; border-left:4px solid #d59b3c; padding:8px 12px; border-radius:6px; font-size:14.5px; margin:12px 0; }
+body.drag .box.chon { outline:3px dashed var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <a class="btn" href="index.html" target="_blank">← Trang hướng dẫn</a>
+  <h1>Cắt và xếp ảnh để in</h1>
+  <p class="sub">Chọn ảnh → kéo chỉnh khung → tải file PDF khổ A4 → in đúng 100% → cắt theo viền. Ảnh chỉ được xử lý trên máy này, không gửi đi đâu.</p>
+
+  <div class="box chon">
+    <div class="row">
+      <label class="btn main" tabindex="0" id="pick">🖼 Chọn ảnh (được chọn nhiều ảnh)<input id="files" type="file" accept="image/*" multiple hidden></label>
+      <button id="reset">Xoá hết</button>
+    </div>
+    <p class="sub" style="margin-bottom:0">Ảnh được lấp lần lượt: mặt trước 1 → 8, rồi mặt sau 1 → 8, lót đáy, cánh trái, cánh phải. Chọn nhiều ảnh từ một ô thì lấp tiếp các ô trống sau ô đó. Ô để trống thì không in. Có thể kéo thả ảnh vào trang này. Cần trình duyệt mới (Chrome, Edge, hoặc Safari 16 trở lên).</p>
+    <p class="warn" id="msg" role="status"></p>
+  </div>
+
+  <h2>Mặt trước thẻ — 5,6 × 8,8 cm</h2>
+  <p class="sub">Số là thứ tự người xem thấy khi kéo. Kéo ảnh trong khung để chỉnh (trên điện thoại bấm “✋ Kéo khung” trước), thanh trượt để phóng to. ◀ ▶ chỉ đổi chỗ mặt đang bấm.</p>
+  <div class="slots" id="g-truoc"></div>
+  <h2>Mặt sau thẻ — 4,6 × 8,8 cm (tuỳ chọn)</h2>
+  <p class="sub">Mặt sau số n nằm cùng thẻ với mặt trước số n. Chừa 1 cm phía bản lề (bên phải khi nhìn mặt sau).</p>
+  <div class="slots" id="g-sau"></div>
+  <h2>Ảnh lót (tuỳ chọn)</h2>
+  <p class="sub">Ba ô này khổ ngang. Nên chọn ảnh chụp ngang.</p>
+  <div class="slots" id="g-lot"></div>
+
+  <h2>File in</h2>
+  <div class="box">
+    <div class="row"><button class="main" id="save" disabled>⬇ Tải PDF để in</button><span id="count">Chưa có ảnh nào.</span></div>
+    <div id="pages"></div>
+    <div class="tip">Khi in: khổ <b>A4</b>, tỉ lệ <b>100% / Actual size</b> (tắt “Fit to page”), rồi đo thanh 5 cm ở đầu trang trước khi cắt. Nên dùng giấy ảnh <b>mỏng</b>. Ra tiệm in thì đưa file PDF và dặn in đúng 100%.</div>
+    <div class="tip"><b>Cắt tấm nào, ghi ngay số vào lưng tấm đó</b> (nhãn in ngoài viền nên rơi theo giấy thừa). Số 1–8 là thứ tự người xem thấy: ảnh 1 dán lên thẻ trên cùng. Cẩn thận: “thẻ 1” trong mục Các bước là thẻ dán <b>đầu tiên</b>, thẻ đó nhận <b>ảnh số 8</b>.</div>
+  </div>
+</main>
+
+<script src="anh.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const state = {};      // id ô -> { photo, zoom, cx, cy }
+const ui = {};         // id ô -> phần tử
+let target = null;     // ô đang chờ chọn ảnh
+
+const GHICHU = s => {
+  if (s.group === 'truoc') return [`Ảnh ${s.n} · mặt trước`, `thẻ ${s.n % 2 ? 'kem' : 'xanh'}, dán thứ ${9 - s.n}${s.n === 1 ? ' (trên cùng, thấy đầu tiên)' : ''}`];
+  if (s.group === 'sau') return [`Ảnh ${s.n} · mặt sau`, `sau lưng thẻ ${s.n % 2 ? 'kem' : 'xanh'}, dán thứ ${9 - s.n}`];
+  if (s.group === 'lot') return ['Lót đáy', '16,6 × 9,6 cm'];
+  return [s.group === 'trai' ? 'Mặt trong cánh trái' : 'Mặt trong cánh phải', s.group === 'trai' ? '14 × 10 cm' : '16,5 × 10 cm'];
+};
+
+function xoay90(p) { // xoay tại chỗ và trả bộ nhớ của bản cũ, điện thoại có hạn mức canvas thấp
+  const c = document.createElement('canvas');
+  c.width = p.c.height; c.height = p.c.width;
+  const g = c.getContext('2d');
+  g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(p.c, 0, 0);
+  p.c.width = 0;
+  p.c = c;
+}
+const khungMoi = (photo, s) => ({ photo, zoom: 1, cx: .5, cy: photo.c.width / photo.c.height < s.w / s.h ? .4 : .5 }); // ảnh cao: ưu tiên phần trên (khuôn mặt)
+function bo(id) { if (state[id]) { state[id].photo.c.width = 0; delete state[id]; } }
+
+function draw(s) {
+  const u = ui[s.id], st = state[s.id], g = u.cv.getContext('2d'), k = u.cv.width / s.w;
+  g.clearRect(0, 0, u.cv.width, u.cv.height);
+  u.el.classList.toggle('has', !!st);
+  u.cv.classList.toggle('full', !!st);
+  u.pick.textContent = st ? 'Đổi' : 'Chọn ảnh';
+  u.warn.textContent = '';
+  if (!st) u.el.classList.remove('sua');
+  u.sua.textContent = u.el.classList.contains('sua') ? '✓ Xong' : '✋ Kéo khung';
+  if (!st) {
+    g.fillStyle = '#8b8672'; g.textAlign = 'center'; g.font = `${5 * k}px system-ui`;
+    g.fillText('+ chọn ảnh', u.cv.width / 2, u.cv.height / 2);
+    return;
+  }
+  const img = st.photo.c;
+  veAnh(g, img, st, s, 0, 0, k);
+  u.zoom.value = st.zoom;
+  const dpi = cropRect(img.width, img.height, s.w, s.h, st).dpi;
+  if (dpi < 200) u.warn.textContent = `⚠ còn ${Math.round(dpi)} dpi, in dễ mờ`;
+}
+
+function chon() { return SLOTS.filter(s => state[s.id]); }
+const lay = id => ({ img: state[id].photo.c, view: state[id] });
+
+let hen = 0;
+function trang() {
+  clearTimeout(hen);
+  const sel = chon(), pages = layout(sel);
+  $('#save').disabled = !sel.length;
+  $('#count').textContent = sel.length ? `${sel.length} ảnh → ${pages.length} trang A4` : 'Chưa có ảnh nào.';
+  hen = setTimeout(() => {
+    $('#pages').replaceChildren(...pages.map((items, i) => {
+      const c = document.createElement('canvas'), k = 2;
+      c.width = PAGE.w * k; c.height = PAGE.h * k;
+      veTrang(c.getContext('2d'), k, items, lay, i + 1, pages.length);
+      return c;
+    }));
+  }, 150);
+}
+function veLai(s) { draw(s); trang(); }
+
+async function docAnh(file, s) {
+  const bm = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const t = Math.min(1, (s.w > 100 ? 3200 : 2000) / Math.max(bm.width, bm.height)); // thừa cho 300 dpi; đủ 19 ô vẫn dưới hạn mức canvas của iPhone
+  const c = document.createElement('canvas');
+  c.width = Math.round(bm.width * t); c.height = Math.round(bm.height * t);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
+  g.drawImage(bm, 0, 0, c.width, c.height);
+  bm.close();
+  return { c, name: file.name };
+}
+
+let hang = Promise.resolve(); // đợt sau chờ đợt trước, khỏi giành cùng một ô trống
+const them = (files, vao) => hang = hang.then(() => themNgay(files, vao));
+async function themNgay(files, vao) {
+  const loi = []; let du = 0, xong = 0, tu = vao ? SLOTS.indexOf(vao) : 0;
+  $('#msg').textContent = 'Đang đọc ảnh…';
+  for (const f of files) {
+    const s = vao || [...SLOTS.slice(tu), ...SLOTS.slice(0, tu)].find(s => !state[s.id]);
+    if (!s) { du++; continue; }
+    try {
+      const photo = await docAnh(f, s);
+      bo(s.id);
+      state[s.id] = khungMoi(photo, s);
+      draw(s); xong++; vao = null; tu = SLOTS.indexOf(s);
+    } catch { loi.push(f.name); }
+  }
+  trang();
+  $('#msg').textContent = [
+    loi.length ? `Không đọc được: ${loi.join(', ')} (ảnh HEIC của iPhone thì đổi sang JPG; nhiều ảnh quá lớn thì thử thêm ít một, hoặc dùng máy tính).` : '',
+    du ? `Đã đủ 19 ô, còn dư ${du} ảnh chưa dùng.` : '',
+  ].join(' ').trim() || (xong ? `Đã thêm ${xong} ảnh.` : '');
+}
+
+function doiCho(s, buoc) {
+  const t = SLOTS.find(x => x.group === s.group && x.n === s.n + buoc);
+  if (!t) return;
+  const a = state[s.id], b = state[t.id];
+  if (a) state[t.id] = a; else delete state[t.id];
+  if (b) state[s.id] = b; else delete state[s.id];
+  draw(s); veLai(t);
+}
+
+for (const s of SLOTS) {
+  const the = s.group === 'truoc' || s.group === 'sau';
+  const el = document.createElement('div');
+  el.className = 'slot ' + (the ? (s.n % 2 ? 'cream' : 'green') : 'big');
+  el.dataset.id = s.id;
+  const [ten, ghi] = GHICHU(s);
+  el.innerHTML = `<b>${ten}</b><small>${ghi}</small><canvas aria-label="${ten}"></canvas>
+    <input class="only" type="range" min="1" max="4" step="0.01" value="1" aria-label="Phóng ${ten}">
+    <div class="row"><button data-a="pick">Chọn ảnh</button><button class="only" data-a="rot" title="Xoay 90°">⟳</button><button class="only" data-a="del" title="Bỏ ảnh">✕</button><button class="only chinh" data-a="sua">✋ Kéo khung</button></div>
+    ${the ? '<div class="row" style="margin-top:4px"><button data-a="left" title="Đổi chỗ với ảnh trước (chỉ mặt này)">◀</button><button data-a="right" title="Đổi chỗ với ảnh sau (chỉ mặt này)">▶</button></div>' : ''}
+    <div class="warn"></div>`;
+  $('#g-' + (the ? s.group : 'lot')).append(el);
+  const cv = el.querySelector('canvas'), px = the ? 2.3 : 1.65;
+  cv.width = s.w * px * 2; cv.height = s.h * px * 2; cv.style.width = s.w * px + 'px';
+  const u = ui[s.id] = { el, cv, zoom: el.querySelector('input'), warn: el.querySelector('.warn'), pick: el.querySelector('[data-a=pick]'), sua: el.querySelector('[data-a=sua]') };
+  const moChon = () => { target = s; $('#files').click(); };
+  u.zoom.oninput = () => { if (state[s.id]) { state[s.id].zoom = +u.zoom.value; veLai(s); } };
+  el.addEventListener('click', e => {
+    const a = e.target.dataset.a, st = state[s.id];
+    if (a === 'pick') moChon();
+    if (a === 'rot' && st) { xoay90(st.photo); state[s.id] = khungMoi(st.photo, s); veLai(s); }
+    if (a === 'del') { bo(s.id); veLai(s); }
+    if (a === 'sua') { el.classList.toggle('sua'); draw(s); }
+    if (a === 'left') doiCho(s, -1);
+    if (a === 'right') doiCho(s, 1);
+  });
+  let keo = null;
+  cv.addEventListener('pointerdown', e => {
+    const st = state[s.id];
+    // chạm tay: phải bật "Kéo khung" trước, nếu không vuốt để cuộn trang sẽ làm lệch ảnh
+    if (!st || e.button !== 0 || (e.pointerType === 'touch' && !el.classList.contains('sua'))) return;
+    const img = st.photo.c, c = cropRect(img.width, img.height, s.w, s.h, st);
+    keo = { x: e.clientX, y: e.clientY, c, W: img.width, H: img.height };
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    const st = state[s.id];
+    if (!keo || !st) return;
+    const t = keo.c.sw / cv.clientWidth; // px ảnh gốc trên 1 px màn hình
+    st.cx = (keo.c.sx + keo.c.sw / 2 - (e.clientX - keo.x) * t) / keo.W;
+    st.cy = (keo.c.sy + keo.c.sh / 2 - (e.clientY - keo.y) * t) / keo.H;
+    const c = cropRect(keo.W, keo.H, s.w, s.h, st); // ghim lại trong ảnh để kéo ngược không bị trễ
+    st.cx = (c.sx + c.sw / 2) / keo.W; st.cy = (c.sy + c.sh / 2) / keo.H;
+    veLai(s);
+  });
+  cv.addEventListener('pointerup', () => keo = null);
+  cv.addEventListener('pointercancel', () => keo = null);
+  cv.addEventListener('click', () => { if (!state[s.id]) moChon(); });
+  draw(s);
+}
+
+$('#pick').addEventListener('click', e => { if (e.target.id === 'pick') target = null; });
+$('#pick').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); target = null; $('#files').click(); } };
+$('#files').onchange = e => { const f = [...e.target.files], vao = target; target = null; e.target.value = ''; them(f, vao); };
+$('#files').oncancel = () => target = null;
+$('#reset').onclick = () => { if (chon().length && !confirm('Bỏ hết ảnh đã chọn?')) return; SLOTS.forEach(s => { bo(s.id); draw(s); }); $('#msg').textContent = ''; trang(); };
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+addEventListener('drop', e => {
+  e.preventDefault(); document.body.classList.remove('drag');
+  if ($('main').inert) return; // đang tạo PDF
+  const o = e.target.closest?.('.slot');
+  them([...e.dataTransfer.files], o && SLOTS.find(s => s.id === o.dataset.id));
+});
+addEventListener('beforeunload', e => { if (chon().length) e.preventDefault(); });
+
+async function taoPDF() {
+  const pages = layout(chon()), k = 2480 / PAGE.w, out = []; // 300 dpi
+  const c = document.createElement('canvas');
+  c.width = 2480; c.height = 3508;
+  for (let i = 0; i < pages.length; i++) {
+    veTrang(c.getContext('2d'), k, pages[i], lay, i + 1, pages.length);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95));
+    if (!blob) throw new Error('trình duyệt không tạo được ảnh trang');
+    out.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height });
+  }
+  return buildPDF(out);
+}
+$('#save').onclick = async () => {
+  const b = $('#save');
+  b.disabled = true; b.textContent = 'Đang tạo file…';
+  $('main').inert = true; // không cho bỏ/xoay ảnh giữa chừng
+  try {
+    const url = URL.createObjectURL(new Blob([await taoPDF()], { type: 'application/pdf' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'anh-phong-bi-A4.pdf' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) {
+    $('#count').textContent = 'Không tạo được PDF: ' + e.message;
+    return;
+  } finally {
+    $('main').inert = false;
+    b.textContent = '⬇ Tải PDF để in'; b.disabled = !chon().length;
+  }
+  $('#count').textContent = `Đã tạo anh-phong-bi-A4.pdf — xem trong thư mục Tải về.`;
+};
+</script>
+</body>
+</html>
